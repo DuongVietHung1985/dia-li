@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dương Việt Hùng | Giáo viên Địa lí - THPT Chuyên Thủ Khoa Nghĩa</title>
+    <style>
+        :root {
+            --primary: #064e3b;        /* Xanh rêu địa lí đậm */
+            --secondary: #059669;      /* Xanh ngọc lục bảo */
+            --accent: #d97706;         /* Vàng đất / hổ phách tạo điểm nhấn bản đồ */
+            --bg-light: #f0fdf4;       /* Nền xanh nhạt dịu mắt */
+            --card-bg: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #475569;
+            --border-color: #dcfce7;
+            --shadow: 0 4px 15px rgba(6, 78, 59, 0.08);
+        }
+
+        /* Chế độ nền tối (Dark Mode) */
+        body.dark-mode {
+            --primary: #10b981;
+            --secondary: #34d399;
+            --accent: #fbbf24;
+            --bg-light: #0f172a;
+            --card-bg: #1e293b;
+            --text-dark: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            color: var(--text-dark);
+            background-color: var(--bg-light);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Thanh điều hướng */
+        header {
+            background: var(--card-bg);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: background-color 0.3s ease;
+        }
+        .nav-container {
+            max-width: 1150px;
+            margin: auto;
+            padding: 0.9rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        nav {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+        }
+        nav a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+        }
+        nav a:hover {
+            color: var(--secondary);
+        }
+        .theme-toggle {
+            background: var(--bg-light);
+            border: 1px solid var(--border-color);
+            color: var(--text-dark);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .theme-toggle:hover {
+            border-color: var(--secondary);
+            transform: scale(1.03);
+        }
+
+        /* Phần mở đầu (Hero) */
+        .hero {
+            background: linear-gradient(135deg, #064e3b 0%, #047857 50%, #0d9488 100%);
+            color: #ffffff;
+            padding: 4.5rem 1.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .avatar {
+            width: 145px;
+            height: 145px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #ffffff;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+            background-color: #cbd5e1;
+            transition: transform 0.4s ease;
+        }
+        .avatar:hover {
+            transform: scale(1.05) rotate(2deg);
+        }
+        .hero h1 {
+            font-size: 2.4rem;
+            margin-bottom: 0.4rem;
+            letter-spacing: 0.5px;
+        }
+        .hero p.subtitle {
+            font-size: 1.15rem;
+            opacity: 0.92;
+            margin-bottom: 1.6rem;
+        }
+        .hero-btns {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-block;
+            background: #ffffff;
+            color: #064e3b;
+            padding: 0.75rem 1.6rem;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.25s, box-shadow 0.25s;
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+        }
+        .btn-outline {
+            background: transparent;
+            color: #ffffff;
+            border: 2px solid #ffffff;
+        }
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        /* Khung nội dung chung & Hiệu ứng xuất hiện */
+        section {
+            max-width: 1150px;
+            margin: auto;
+            padding: 4rem 1.5rem;
+        }
+        .reveal {
+            opacity: 0;
+            transform: translateY(25px);
+            transition: all 0.65s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        h2.section-title {
+            text-align: center;
+            font-size: 1.95rem;
+            color: var(--primary);
+            margin-bottom: 2.2rem;
+            position: relative;
+        }
+        h2.section-title::after {
+            content: '';
+            display: block;
+            width: 65px;
+            height: 4px;
+            background: var(--secondary);
+            margin: 0.5rem auto 0;
+            border-radius: 2px;
+        }
+
+        /* Giới thiệu & Chuyên môn */
+        .about-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 1.8rem;
+        }
+        .card {
+            background: var(--card-bg);
+            padding: 1.8rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border-top: 4px solid var(--secondary);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+        .card ul {
+            padding-left: 1.2rem;
+        }
+        .card ul li {
+            margin-bottom: 0.6rem;
+        }
+
+        /* Thanh tìm kiếm học liệu */
+        .search-bar-wrapper {
+            max-width: 600px;
+            margin: 0 auto 2.2rem;
+            position: relative;
+        }
+        .search-input {
+            width: 100%;
+            padding: 0.85rem 1.3rem;
+            border-radius: 30px;
+            border: 2px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-dark);
+            font-size: 1rem;
+            outline: none;
+            box-shadow: var(--shadow);
+            transition: border-color 0.3s;
+        }
+        .search-input:focus {
+            border-color: var(--secondary);
+        }
+        .no-result {
+            text-align: center;
+            color: var(--text-muted);
+            display: none;
+            margin-top: 1rem;
+            font-style: italic;
+        }
+
+        /* Tài nguyên & Học liệu */
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+            gap: 1.5rem;
+        }
+        .resource-item {
+            background: var(--card-bg);
+            padding: 1.6rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+        .resource-item:hover {
+            transform: translateY(-5px);
+            border-color: var(--secondary);
+        }
+        .badge {
+            display: inline-block;
+            background: var(--bg-light);
+            color: var(--primary);
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.25rem 0.65rem;
+            border-radius: 12px;
+            margin-bottom: 0.7rem;
+            width: fit-content;
+            border: 1px solid var(--border-color);
+        }
+        .resource-item h4 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+        .resource-item p {
+            color: var(--text-muted);
+            font-size: 0.93rem;
+            margin-bottom: 1.3rem;
+        }
+        .resource-link {
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .resource-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Khu vực Sáng kiến kinh nghiệm & Dự án số */
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.8rem;
+        }
+        .project-card {
+            background: var(--card-bg);
+            padding: 1.8rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--accent);
+            transition: transform 0.3s ease;
+        }
+        .project-card:hover {
+            transform: translateY(-5px);
+        }
+        .project-tag {
+            color: var(--accent);
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.4rem;
+            display: block;
+        }
+        .project-card h4 {
+            color: var(--primary);
+            font-size: 1.15rem;
+            margin-bottom: 0.7rem;
+        }
+        .project-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Khu vực Tương tác & Liên hệ */
+        .contact-wrapper {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+        .contact-box {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border-top: 4px solid var(--primary);
+        }
+        .contact-box h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        .contact-info p {
+            margin-bottom: 0.8rem;
+            font-size: 1rem;
+        }
+        .contact-info a {
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .contact-info a:hover {
+            text-decoration: underline;
+        }
+        .form-btn {
+            display: inline-block;
+            margin-top: 1rem;
+            background: var(--secondary);
+            color: #ffffff !important;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none !important;
+            font-weight: 600;
+            transition: background 0.3s, transform 0.2s;
+        }
+        .form-btn:hover {
+            background: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* Chân trang */
+        footer {
+            background: #064e3b;
+            color: #ffffff;
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.9rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 650px) {
+            .nav-container { flex-direction: column; }
+            .hero h1 { font-size: 1.95rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Thanh menu -->
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo">🌐 Thầy Dương Việt Hùng</a>
+            <nav>
+                <a href="#gioi-thieu">Hồ sơ</a>
+                <a href="#hoc-lieu">Học liệu</a>
+                <a href="#sang-kien">Sáng kiến & Dự án AI</a>
+                <a href="#lien-he">Tương tác & Liên hệ</a>
+                <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">🌙 Nền tối</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Phần mở đầu -->
+    <div class="hero">
+        <img src="avatar.jpg" alt="Ảnh chân dung Dương Việt Hùng" class="avatar" onerror="this.src='https://via.placeholder.com/150?text=Dương+Việt+Hùng'">
+        <h1>Dương Việt Hùng</h1>
+        <p class="subtitle">Tổ trưởng chuyên môn Địa lí | Trường THPT Chuyên Thủ Khoa Nghĩa (An Giang)</p>
+        <div class="hero-btns">
+            <a href="#hoc-lieu" class="btn">Kho học liệu Địa lí</a>
+            <a href="#sang-kien" class="btn btn-outline">Sáng kiến & Dự án số</a>
+        </div>
+    </div>
+
+    <!-- Giới thiệu & Kinh nghiệm -->
+    <section id="gioi-thieu" class="reveal">
+        <h2 class="section-title">Hồ sơ chuyên môn</h2>
+        <div class="about-grid">
+            <div class="card">
+                <h3>📍 Quá trình công tác</h3>
+                <ul>
+                    <li><strong>Đơn vị:</strong> Trường THPT Chuyên Thủ Khoa Nghĩa, Châu Đốc, An Giang.</li>
+                    <li><strong>Chức vụ:</strong> Tổ trưởng chuyên môn Địa lí.</li>
+                    <li><strong>Kinh nghiệm:</strong> 16 năm giảng dạy Địa lí THPT (lớp 10, 11, 12) và Giáo dục địa phương An Giang.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>🎯 Lĩnh vực chuyên sâu</h3>
+                <ul>
+                    <li>Bồi dưỡng đội tuyển Học sinh giỏi Địa lí cấp Tỉnh và cấp Quốc gia.</li>
+                    <li>Ôn thi Tốt nghiệp THPT môn Địa lí theo Chương trình GDPT 2018.</li>
+                    <li>Ứng dụng Năng lực số, Trí tuệ nhân tạo (Gemini, NotebookLM) và thiết kế bài giảng trực quan.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Kho học liệu & Chia sẻ -->
+    <section id="hoc-lieu" class="reveal">
+        <h2 class="section-title">Tài nguyên & Học liệu giảng dạy</h2>
+        
+        <!-- Thanh tìm kiếm nhanh học liệu -->
+        <div class="search-bar-wrapper">
+            <input type="text" id="resourceSearch" class="search-input" onkeyup="filterResources()" placeholder="🔍 Nhập từ khóa tìm kiếm (ví dụ: lớp 12, HSG, Azota, An Giang, 5512...)">
+        </div>
+
+        <div class="resource-grid" id="resourceList">
+            <div class="resource-item">
+                <div>
+                    <span class="badge">Google Drive</span>
+                    <h4>Kho học liệu Địa lí 10 - 11 - 12</h4>
+                    <p>Hệ thống kế hoạch bài dạy (Công văn 5512), sơ đồ tư duy trực quan, phiếu học tập và tài liệu tham khảo chuẩn chương trình mới.</p>
+                </div>
+                <a href="https://drive.google.com/?authuser=0" target="_blank" class="resource-link">Mở Google Drive &rarr;</a>
+            </div>
+
+            <div class="resource-item">
+                <div>
+                    <span class="badge">Luyện đề trực tuyến</span>
+                    <h4>Hệ thống bài tập & Đề thi Azota</h4>
+                    <p>Kho đề ôn thi Tốt nghiệp THPT định dạng mới (trắc nghiệm nhiều lựa chọn, đúng/sai, trả lời ngắn) giúp học sinh tự đánh giá năng lực.</p>
+                </div>
+                <a href="https://azota.vn/vi/admin/dashboard" target="_blank" class="resource-link">Truy cập Azota &rarr;</a>
+            </div>
+
+            <div class="resource-item">
+                <div>
+                    <span class="badge">Chuyên sâu</span>
+                    <h4>Bồi dưỡng Học sinh giỏi Địa lí</h4>
+                    <p>Chuyên đề Địa lí tự nhiên, Địa lí kinh tế - xã hội, kỹ năng phân tích biểu đồ, bảng số liệu và đề thi chọn HSG các cấp.</p>
+                </div>
+                <a href="https://drive.google.com/?authuser=0" target="_blank" class="resource-link">Xem tài liệu chuyên đề &rarr;</a>
+            </div>
+
+            <div class="resource-item">
+                <div>
+                    <span class="badge">Địa phương</span>
+                    <h4>Giáo dục địa phương An Giang</h4>
+                    <p>Tài liệu tìm hiểu đặc điểm tự nhiên, dân cư, kinh tế, văn hóa và lịch sử vùng đất An Giang dành cho học sinh THPT.</p>
+                </div>
+                <a href="https://drive.google.com/?authuser=0" target="_blank" class="resource-link">Tải tài liệu An Giang &rarr;</a>
+            </div>
+        </div>
+        <p class="no-result" id="noResultMsg">Không tìm thấy học liệu phù hợp với từ khóa vừa nhập.</p>
+    </section>
+
+    <!-- Sáng kiến kinh nghiệm & Dự án số -->
+    <section id="sang-kien" class="reveal">
+        <h2 class="section-title">Sáng kiến kinh nghiệm & Dự án số</h2>
+        <div class="project-grid">
+            <div class="project-card">
+                <span class="project-tag">Sáng kiến kinh nghiệm</span>
+                <h4>Hướng dẫn học sinh lớp 12 tự học ôn thi Tốt nghiệp THPT môn Địa lí</h4>
+                <p>Xây dựng lộ trình tự học, hệ thống hóa kiến thức trọng tâm, chiến thuật tránh bẫy câu hỏi định dạng mới và phân bổ thời gian làm bài hiệu quả.</p>
+                <a href="https://drive.google.com/?authuser=0" target="_blank" class="resource-link">Xem chi tiết đề tài &rarr;</a>
+            </div>
+
+            <div class="project-card">
+                <span class="project-tag">Ứng dụng AI trong dạy học</span>
+                <h4>Tích hợp Gemini & NotebookLM phát triển năng lực số cho học sinh</h4>
+                <p>Thiết kế chuỗi hoạt động học tập hướng dẫn học sinh khai thác AI an toàn, kiểm chứng dữ liệu địa lí và tạo sơ đồ tư duy trực quan.</p>
+                <a href="https://drive.google.com/?authuser=0" target="_blank" class="resource-link">Khám phá quy trình &rarr;</a>
+            </div>
+
+            <div class="project-card">
+                <span class="project-tag">Bài giảng tương tác tiêu biểu</span>
+                <h4>Chuyên đề: Mối quan hệ giữa các thành phần tự nhiên & Quy luật lớp vỏ Địa lí</h4>
+                <p>Gói bài giảng 10 tiết theo Công văn 5512 kết hợp sơ đồ động mô phỏng cơ chế gió phơn, gió núi – thung lũng và đai mưa cực đại.</p>
+                <a href="https://drive.google.com/?authuser=0" target="_blank" class="resource-link">Xem học liệu bài giảng &rarr;</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tương tác & Liên hệ -->
+    <section id="lien-he" class="reveal">
+        <h2 class="section-title">Tương tác & Thông tin liên hệ</h2>
+        <div class="contact-wrapper">
+            <div class="contact-box">
+                <h3>📝 Gửi câu hỏi & Nộp sản phẩm học tập</h3>
+                <p>Học sinh và đồng nghiệp có thể gửi thắc mắc chuyên môn, đóng góp ý kiến hoặc nộp phiếu học tập trực tuyến qua biểu mẫu Google Forms:</p>
+                <a href="https://docs.google.com/forms/u/0/?tgif=d&ec=asw-forms-hero-goto" target="_blank" class="form-btn">Mở biểu mẫu gửi thông tin &rarr;</a>
+            </div>
+
+            <div class="contact-box">
+                <h3>📬 Thông tin liên hệ trực tiếp</h3>
+                <div class="contact-info">
+                    <p><strong>Đơn vị công tác:</strong> Trường THPT Chuyên Thủ Khoa Nghĩa, TP. Châu Đốc, An Giang</p>
+                    <p><strong>Email:</strong> <a href="mailto:duongviethung.85@gmail.com">duongviethung.85@gmail.com</a></p>
+                    <p><strong>Kho tài nguyên Drive:</strong> <a href="https://drive.google.com/?authuser=0" target="_blank">Google Drive Học liệu</a></p>
+                    <p><strong>Luyện thi trực tuyến:</strong> <a href="https://azota.vn/vi/admin/dashboard" target="_blank">Hệ thống Azota</a></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chân trang -->
+    <footer>
+        <p>&copy; 2026 Dương Việt Hùng | Tổ Địa lí - Trường THPT Chuyên Thủ Khoa Nghĩa, An Giang.</p>
+    </footer>
+
+    <!-- Mã JavaScript xử lý tìm kiếm, chế độ tối và hiệu ứng cuộn -->
+    <script>
+        // 1. Chuyển đổi chế độ Sáng / Tối
+        function toggleTheme() {
+            const body = document.body;
+            const btn = document.getElementById('themeBtn');
+            body.classList.toggle('dark-mode');
+            if (body.classList.contains('dark-mode')) {
+                btn.innerHTML = '☀️ Nền sáng';
+            } else {
+                btn.innerHTML = '🌙 Nền tối';
+            }
+        }
+
+        // 2. Tìm kiếm nhanh học liệu
+        function filterResources() {
+            const input = document.getElementById('resourceSearch').value.toLowerCase();
+            const items = document.getElementsByClassName('resource-item');
+            let visibleCount = 0;
+
+            for (let i = 0; i < items.length; i++) {
+                const text = items[i].innerText.toLowerCase();
+                if (text.includes(input)) {
+                    items[i].style.display = 'flex';
+                    visibleCount++;
+                } else {
+                    items[i].style.display = 'none';
+                }
+            }
+
+            document.getElementById('noResultMsg').style.display = (visibleCount === 0) ? 'block' : 'none';
+        }
+
+        // 3. Hiệu ứng xuất hiện mượt mà khi cuộn trang
+        function revealOnScroll() {
+            const reveals = document.querySelectorAll('.reveal');
+            for (let i = 0; i < reveals.length; i++) {
+                const windowHeight = window.innerHeight;
+                const elementTop = reveals[i].getBoundingClientRect().top;
+                const elementVisible = 100;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add('active');
+                }
+            }
+        }
+        window.addEventListener('scroll', revealOnScroll);
+        window.addEventListener('load', revealOnScroll);
+    </script>
+</body>
+</html>
